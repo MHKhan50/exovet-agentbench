@@ -39,3 +39,25 @@ def test_unknown_prompt_style_is_rejected():
 
     with pytest.raises(ValueError):
         OllamaDecisionAgent(prompt_style="friendly")
+
+
+def test_reversed_group_order_changes_only_the_listing_order():
+    from exovet_agentbench.ollama_agent import OllamaDecisionAgent
+
+    args = (["transit_geometry", "fit_quality", "stellar_context"], ["signal_metrics"], 2.0, 0.6, {"koi_model_snr": 12.0})
+    default = OllamaDecisionAgent(prompt_style="cost_aware").build_prompt(*args)
+    reverse = OllamaDecisionAgent(prompt_style="cost_aware", group_order="reversed").build_prompt(*args)
+    assert reverse["available_groups"] == ["stellar_context", "fit_quality", "transit_geometry"]
+    assert list(reverse["available_group_costs"]) == reverse["available_groups"]
+    assert list(reverse["available_group_fields"]) == reverse["available_groups"]
+    assert reverse["available_group_costs"] == default["available_group_costs"]
+    assert {k: v for k, v in reverse.items() if not k.startswith("available")} == \
+        {k: v for k, v in default.items() if not k.startswith("available")}
+
+
+def test_unknown_group_order_is_rejected():
+    import pytest
+    from exovet_agentbench.ollama_agent import OllamaDecisionAgent
+
+    with pytest.raises(ValueError):
+        OllamaDecisionAgent(group_order="shuffled")

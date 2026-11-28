@@ -36,6 +36,8 @@ def build_parser() -> argparse.ArgumentParser:
     run_parser.add_argument("--ollama-base-url", default="http://localhost:11434")
     run_parser.add_argument("--ollama-prompt", choices=["neutral", "cost_aware"], default="neutral",
                             help="neutral: v0.1 prompt; cost_aware: also states that evidence should be bought only when worth its cost.")
+    run_parser.add_argument("--ollama-group-order", choices=["default", "reversed"], default="default",
+                            help="Order in which the available evidence groups are listed in the prompt.")
     return parser
 
 
@@ -62,6 +64,7 @@ def main() -> None:
             ollama_sample_limit=args.ollama_sample_limit,
             ollama_base_url=args.ollama_base_url,
             ollama_prompt=args.ollama_prompt,
+            ollama_group_order=args.ollama_group_order,
             input_sha256=sha256_file(Path(args.input)),
         )
         print(json.dumps(outputs, indent=2))
