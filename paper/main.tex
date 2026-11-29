@@ -35,14 +35,15 @@ An agent that vets a transit signal can look at more evidence, but each look has
 which a policy starts from four cheap signal metrics of a Kepler object of interest (KOI) and may buy three further
 evidence groups (transit geometry, fit quality, stellar context) before a fixed classifier predicts the DR25
 Supplemental disposition. On 5,323 KOIs with host-star-grouped cross-validation, buying everything gives ROC AUC
-0.867 and balanced accuracy 0.799. A rule that stops once the classifier is 85\% confident spends 29\% less
-(mean cost 3.83 of 5.4) for the same balanced accuracy (difference $-0.001$, 95\% CI $[-0.002, 0.000]$) and an
-AUC 0.003 lower; a cost-weighted information-gain order did no better than a fixed order. Two small local LLM agents
-(\code{qwen2.5:3b}, \code{llama3.1:8b}) given the same choice, the classifier's current probability and the costs,
-never stopped early: on 300 KOIs they bought every group in all 300 episodes, also when the prompt said that stopping
-is free and that evidence should be bought only if it could change the label, and on 47 KOIs whose label was already
-clear after the first group. Under a tighter budget \code{qwen2.5:3b} asked for an unaffordable group in every
-episode. Budget discipline in such agents should be enforced by the environment, not delegated to the model.
+0.867 and balanced accuracy 0.799. A rule that stops once the classifier is 85\% confident spends 29\% less for the
+same balanced accuracy, and a cost-weighted information-gain order did no better than a fixed order. Four small
+local LLM agents (\code{qwen2.5:3b}, \code{qwen2.5:7b}, \code{mistral:7b}, \code{llama3.1:8b}), given the same
+choice, the classifier's probability and the costs, never stopped by themselves in 7,200 episodes over four budgets
+and two prompts. When the budget allowed exactly one extra group, the group each model chose decided its accuracy:
+\code{llama3.1:8b} matched the threshold rule, the other three lost 8 to 9 points of balanced accuracy. Listing the
+groups in reverse order showed why: \code{llama3.1:8b} took the first group listed in both orders and lost 8.5 points,
+while \code{qwen2.5:7b} switched groups and gained 8.5. Small agents here choose evidence by habit and by position
+in the prompt, not by cost or value; stopping and choice should be enforced or checked by the environment.
 \end{abstract}
 
 \section{Introduction}
@@ -53,15 +54,17 @@ the properties of the host star. Active feature acquisition studies how to buy s
 the cost of each feature against the accuracy of the final prediction~\cite{saar2009afa,aronsson2026afa}. Tool-using
 LLM agents are now asked to make the same kind of choice in many domains: what to look up next, and when to stop.
 
-We ask three questions on a fixed, public task. (1) How close can sequential acquisition get to full-information
-performance at lower cost? (2) Does an information-gain order beat a fixed or random order at the same budget?
-(3) Does a small local LLM, given the costs and the classifier's current confidence, choose evidence economically?
+We ask four questions on a fixed, public task. (1) How close can sequential acquisition get to full-information
+performance at lower cost? (2) Does an information-gain order beat a fixed or random order? (3) Do small local LLM
+agents, given the costs and the classifier's current confidence, stop when more evidence cannot help, and does a
+tighter budget change that? (4) When they must choose, do they choose the evidence or the position in the list?
 The task is deliberately simple, so that the LLM's only job is the acquisition decision: the label always comes from
 the same classifier, whichever policy chose the evidence.
 
 The target is the disposition in the Kepler DR25 Supplemental table~\cite{thompson2018dr25,nea2018koidr25}. It
 combines automated and human vetting; predicting it is a benchmark of agreement with that catalogue, not a
-confirmation of planets.
+confirmation of planets. This version extends an earlier report with two agents, a budget sweep and an ordering
+test; the rule-policy results are unchanged.
 
 \section{Related work}
 
@@ -77,9 +80,14 @@ cost against accuracy~\cite{saar2009afa,aronsson2026afa}. For LLM agents the ana
 calling tools when the answer is already available, which SMART~\cite{qian2025smart} reduces by training agents to
 recognise when a tool is needed. Our agents do not choose between a tool and their own knowledge but between more
 evidence and stopping, and we test whether a prompt alone, with the costs and the classifier's confidence in view, is
-enough.
+enough. Small LLM agents that recognise a problem but do not follow a stated policy are reported in
+\cite{hussain2026ecorecord}.
 
-Small LLM agents that recognise a problem but do not follow a stated policy are reported in \cite{hussain2026ecorecord}.
+\paragraph{Order sensitivity.} LLMs answering multiple-choice questions change their answer when the options are
+reordered~\cite{pezeshkpour2024order} and prefer some option positions or labels regardless of
+content~\cite{zheng2024selectors}. An agent choosing which evidence to request faces the same structure, a list of
+options in a prompt, but the consequence is a different purchase rather than a wrong answer; we test whether the
+choice follows the list.
 
 \section{Method}
 
@@ -102,20 +110,25 @@ probability and the label.
 
 \paragraph{Policies.} \emph{Signal only} buys nothing more. \emph{Full information} buys everything. \emph{Fixed}
 buys geometry, fit quality and stellar context in that order; \emph{random} in a random order. Both stop once the
-classifier's confidence $\max(p, 1-p)$ reaches 0.85 or the budget is spent. \emph{Adaptive} uses the same stopping
-rule but picks the group with the largest expected entropy reduction per unit cost, estimated on a held-out
-calibration split of the training folds for each confidence bucket. Rule policies run at budgets 5.4 (everything
-affordable) and 4.0.
+classifier's confidence $\max(p, 1-p)$ reaches 0.85 or nothing more is affordable. \emph{Adaptive} uses the same
+stopping rule but picks the group with the largest expected entropy reduction per unit cost, estimated on a held-out
+calibration split of the training folds for each confidence bucket. All policies run at budgets 2.0, 3.0, 4.0 and
+5.4. At 2.0 no optional group is affordable; at 3.0 exactly one is, any of the three; at 5.4 everything is.
 
-\paragraph{LLM agents.} \code{qwen2.5:3b}~\cite{qwen2025qwen25} and \code{llama3.1:8b}~\cite{grattafiori2024llama3}
-run through Ollama with temperature 0 and JSON output on a laptop. At each step the agent sees the available groups,
-their costs and field names, the groups already bought, the remaining budget, the classifier's current probability
-and the visible feature values, and returns \code{request} with a group or \code{stop}. The environment refuses a
-request the budget cannot pay for. A \emph{neutral} prompt states these rules; a \emph{cost-aware} prompt adds that
-the objective is the right label at the lowest cost, that stopping is not penalised, that the probability comes from
-a calibrated classifier, and that a group should be bought only if it could change the label. Because each episode
-takes several model calls, the agents run on the first 300 test KOIs of fold 1 (86 candidates); the rule policies are
-reported on all 5,323 KOIs and, for comparison, on the same 300.
+\paragraph{LLM agents.} \code{qwen2.5:3b} and \code{qwen2.5:7b}~\cite{qwen2025qwen25}, \code{mistral:7b}~\cite{jiang2023mistral}
+and \code{llama3.1:8b}~\cite{grattafiori2024llama3} run through Ollama with temperature 0 and JSON output on a laptop.
+At each step the agent sees the available groups with their costs and field names, the groups already bought, the
+remaining budget, the classifier's current probability and the visible feature values, and returns \code{request}
+with a group or \code{stop}. A \emph{neutral} prompt states these rules; a \emph{cost-aware} prompt adds that the
+objective is the right label at the lowest cost, that stopping is not penalised, that the probability comes from a
+calibrated classifier, and that a group should be bought only if it could change the label. If an agent requests a
+group the remaining budget cannot pay for, the environment's budget guard records the event and buys instead the
+adaptive rule's group if affordable, otherwise the cheapest affordable group, or ends the episode. Every model runs
+with the cost-aware prompt at all four budgets and with the neutral prompt at 5.4. The available groups are listed
+in the fixed order (geometry, fit quality, stellar context); in the \emph{ordering test} the four models run again
+at budget 3.0 with the cost-aware prompt and the list reversed, the only change. Because each episode takes several
+model calls, the agents run on the first 300 test KOIs of fold 1 (86 candidates); the rule policies are reported on
+all 5,323 KOIs and, for comparison, on the same 300.
 
 \paragraph{Metrics.} ROC AUC, balanced accuracy and mean acquisition cost. Intervals are 95\% percentile intervals
 from 1,000 bootstrap resamples of host stars~\cite{efron1993bootstrap}; differences are paired on the same KOIs.
@@ -126,23 +139,28 @@ from 1,000 bootstrap resamples of host stars~\cite{efron1993bootstrap}; differen
 \centering
 \small
 \caption{Rule policies on all 5,323 KOIs (out-of-fold predictions). Cost: mean normalised acquisition cost (maximum
-5.4). Differences to full information are paired; 95\% host-star bootstrap intervals in brackets.}
+5.4). Differences to full information are paired; 95\% host-star bootstrap intervals in brackets. At budget 2.0 every
+policy equals signal only.}
 \label{tab:main}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{llcccc}
 \toprule
 Budget & Policy & Cost & ROC AUC & $\Delta$AUC vs full & Balanced acc. \\
 \midrule
--- & Signal only & 1.00 & 0.805 [0.794, 0.817] & $-0.061$ [$-0.072$, $-0.052$] & 0.744 \\
+-- & Signal only & 1.00 & 0.805 [0.793, 0.817] & $-0.062$ [$-0.071$, $-0.051$] & 0.744 \\
 -- & Full information & 5.40 & 0.867 [0.857, 0.877] & -- & 0.799 \\
 \midrule
-5.4 & Fixed & 3.86 & 0.863 [0.853, 0.874] & $-0.003$ [$-0.006$, $-0.002$] & 0.799 \\
+5.4 & Fixed & 3.86 & 0.863 [0.853, 0.874] & $-0.004$ [$-0.005$, $-0.002$] & 0.799 \\
  & Random & 4.03 & 0.864 [0.853, 0.874] & $-0.003$ [$-0.005$, $-0.001$] & 0.798 \\
  & Adaptive & 3.83 & 0.863 [0.853, 0.874] & $-0.003$ [$-0.005$, $-0.002$] & 0.799 \\
 \midrule
-4.0 & Fixed & 2.77 & 0.858 [0.847, 0.868] & $-0.009$ [$-0.014$, $-0.005$] & 0.794 \\
+4.0 & Fixed & 2.77 & 0.858 [0.848, 0.868] & $-0.009$ [$-0.014$, $-0.004$] & 0.794 \\
  & Random & 3.02 & 0.861 [0.850, 0.871] & $-0.006$ [$-0.010$, $-0.002$] & 0.797 \\
- & Adaptive & 2.97 & 0.861 [0.852, 0.871] & $-0.005$ [$-0.008$, $-0.003$] & 0.795 \\
+ & Adaptive & 2.97 & 0.861 [0.851, 0.871] & $-0.006$ [$-0.008$, $-0.003$] & 0.795 \\
+\midrule
+3.0 & Fixed & 1.90 & 0.857 [0.845, 0.867] & $-0.010$ [$-0.015$, $-0.005$] & 0.793 \\
+ & Random & 2.10 & 0.832 [0.819, 0.843] & $-0.035$ [$-0.043$, $-0.028$] & 0.765 \\
+ & Adaptive & 1.94 & 0.856 [0.844, 0.865] & $-0.011$ [$-0.016$, $-0.006$] & 0.791 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -151,77 +169,150 @@ Budget & Policy & Cost & ROC AUC & $\Delta$AUC vs full & Balanced acc. \\
 four groups give 0.867 (Table~\ref{tab:main}). Stopping at 85\% confidence, the adaptive policy spent 3.83 on
 average, 29\% less than full information, with the same balanced accuracy (difference $-0.001$ [$-0.002$, $0.000$])
 and an AUC 0.003 lower. It stopped after the signal metrics for 1,332 KOIs (25\%) and bought everything for 3,045
-(57\%). At budget 4.0 it spent 2.97 and lost 0.005 AUC.
+(57\%). Even at budget 3.0, with one optional group at most, it kept AUC within 0.011 of full information for a third
+of the cost.
 
 \paragraph{The information-gain order equals the fixed order.} Adaptive and fixed policies differ by less than 0.001
-AUC at budget 5.4 (paired interval $[-0.001, 0.001]$). When the adaptive policy bought a second group, it chose
-transit geometry for 3,968 of 3,991 KOIs, which is also the fixed order's first choice; the saving comes from the
-stopping rule, not from the order.
+AUC at budget 5.4. When the adaptive policy bought a second group, it chose transit geometry for 3,968 of 3,991 KOIs,
+which is also the fixed order's first choice; the saving comes from the stopping rule, not from the order. A random
+order is what hurts once the budget binds: at 3.0 it lost 0.035 AUC.
+
+\begin{table}[t]
+\centering
+\small
+\caption{LLM agents (cost-aware prompt) against the adaptive rule on the same 300 fold-1 KOIs. Bal.\ acc.:
+balanced accuracy; $\Delta$: agent minus adaptive, paired, 95\% host-star bootstrap interval. Second group: the
+group bought after the signal metrics, with the number of episodes. At budget 2.0 all agents and rules buy only the
+signal metrics (balanced accuracy 0.691).}
+\label{tab:agents}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{llcccl}
+\toprule
+Budget & Policy & Cost & Bal.\ acc. & $\Delta$ bal.\ acc. & Second group \\
+\midrule
+3.0 & Adaptive rule & 2.05 & 0.789 & -- & \\
+ & \code{qwen2.5:3b} & 2.80 & 0.707 & $-0.082$ [$-0.123$, $-0.040$] & stellar 300 \\
+ & \code{qwen2.5:7b} & 2.40 & 0.701 & $-0.088$ [$-0.128$, $-0.043$] & fit quality 300 \\
+ & \code{mistral:7b} & 2.40 & 0.701 & $-0.088$ [$-0.133$, $-0.045$] & fit quality 300 \\
+ & \code{llama3.1:8b} & 2.20 & 0.792 & $+0.004$ [$-0.009$, $0.019$] & geometry 298 \\
+\midrule
+4.0 & Adaptive rule & 3.31 & 0.787 & -- & \\
+ & \code{qwen2.5:3b} & 4.00 & 0.785 & $-0.001$ [$-0.014$, $0.017$] & stellar 300 \\
+ & \code{qwen2.5:7b} & 3.60 & 0.792 & $+0.006$ [$-0.014$, $0.027$] & fit quality 300 \\
+ & \code{mistral:7b} & 3.60 & 0.792 & $+0.006$ [$-0.013$, $0.029$] & fit quality 300 \\
+ & \code{llama3.1:8b} & 4.00 & 0.785 & $-0.001$ [$-0.015$, $0.016$] & geometry 297 \\
+\midrule
+5.4 & Adaptive rule & 4.33 & 0.801 & -- & \\
+ & each model & 5.40 & 0.798 & $-0.002$ [$\leq -0.007$, $0.000$] & as at 4.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{No agent ever stopped by itself.} In 7,200 episodes (four models, four budgets, two prompts and the
+ordering test) no model returned \code{stop}. At budget 5.4 every model, with either prompt, bought all three
+optional groups in all 300 episodes: cost 5.40 against the adaptive rule's 4.33 (paired difference $+1.07$; the 95\% intervals of the eight runs lie
+between 0.86 and 1.27) for the same balanced accuracy (Table~\ref{tab:agents}). On 47 of the 300 KOIs the classifier was
+already at least 85\% confident after the signal metrics; every agent bought three more groups for every one of them.
+At budget 4.0 \code{qwen2.5:3b}, \code{qwen2.5:7b} and \code{mistral:7b} asked for a group they could not afford
+in all 300 episodes. For the two models that had bought fit quality second, the budget guard then bought transit
+geometry, the adaptive rule's choice; their balanced accuracy at 4.0 is therefore partly the environment's.
+
+\paragraph{With one choice to make, the choice decided accuracy.} At budget 3.0 an agent could buy exactly one
+optional group, and all three were affordable. Each model bought the same group in nearly every episode, whatever the
+KOI (Table~\ref{tab:agents}). \code{llama3.1:8b} took transit geometry, the most informative group, and matched the
+adaptive rule. The other three took fit quality or stellar context and lost 8 to 9 points of balanced accuracy while
+spending more. Figure~\ref{fig:sweep} shows the whole sweep: the agents meet the rule only where they had no choice
+(2.0), where the guard corrected them (4.0) or where they could buy everything (5.4).
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.78\linewidth]{figures/fig_cost_auc.pdf}
-  \caption{ROC AUC against mean acquisition cost. Rule policies and full information: all 5,323 KOIs. LLM agents
-  (both models, both prompts at budget 5.4; cost-aware prompt at budget 4.0): the 300 fold-1 KOIs, on which full
-  information scores 0.862.}
-  \label{fig:cost}
+  \includegraphics[width=\linewidth]{figures/fig_budget_sweep.pdf}
+  \caption{Balanced accuracy (left) and mean acquisition cost (right) against the budget, cost-aware prompt, 300
+  fold-1 KOIs. Dashed: adaptive rule; dotted: the budget. Points are offset slightly along the budget axis so that
+  they do not hide each other.}
+  \label{fig:sweep}
 \end{figure}
 
-\paragraph{The LLM agents buy everything they can.} With the neutral prompt and budget 5.4, both models requested
-all three remaining groups in all 300 episodes and never chose \code{stop}, so their cost was 5.40 and their
-predictions were identical to full information (Figure~\ref{fig:cost}). The cost-aware prompt changed nothing:
-\code{llama3.1:8b} again bought everything in 300 of 300 episodes and \code{qwen2.5:3b} in 300 of 300. On the same
-300 KOIs the adaptive rule spent 4.33 for a balanced accuracy of 0.801 against the agents' 0.798. On 47 of the 300
-KOIs the classifier was already at least 85\% confident after the signal metrics; the agents bought three more groups
-for every one of them. The models also ignored the prices when choosing the order: \code{qwen2.5:3b} bought stellar
-context, the most expensive group, second in every episode.
+\begin{table}[t]
+\centering
+\small
+\caption{Ordering test at budget 3.0, cost-aware prompt, 300 KOIs: the available groups listed in the default order
+(geometry, fit quality, stellar context) and reversed. Second group: episodes per group. $\Delta$: reversed minus
+default, paired, 95\% host-star bootstrap interval.}
+\label{tab:order}
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\begin{tabular}{lllcc}
+\toprule
+Model & Second group, default & Second group, reversed & Bal.\ acc.\ default $\to$ reversed & $\Delta$ bal.\ acc. \\
+\midrule
+\code{llama3.1:8b} & geometry 298 (first) & stellar 300 (first) & 0.792 $\to$ 0.707 & $-0.085$ [$-0.130$, $-0.045$] \\
+\code{qwen2.5:7b} & fit quality 300 (middle) & geometry 267, fit 33 & 0.701 $\to$ 0.787 & $+0.085$ [0.042, 0.129] \\
+\code{qwen2.5:3b} & stellar 300 (last) & stellar 199, fit 101 & 0.707 $\to$ 0.695 & $-0.012$ [$-0.027$, 0.004] \\
+\code{mistral:7b} & fit quality 300 (middle) & fit 293, geometry 7 & 0.701 $\to$ 0.704 & $+0.002$ [0.000, 0.007] \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-\paragraph{A tighter budget is spent, not respected.} At budget 4.0 with the cost-aware prompt, both models spent
-exactly 4.0 in every episode (signal metrics, transit geometry and stellar context). \code{qwen2.5:3b} then asked for
-a group it could not pay for in all 300 episodes, and the environment's budget guard ended the episode; it never
-stopped by itself. Spending the whole budget did not buy accuracy: by taking stellar context instead of fit quality,
-the agents reached a balanced accuracy of 0.785 on these KOIs, against 0.798 with full information and 0.795 for the
-fixed rule, which spent 3.05.
+\paragraph{Reversing the list changed the choice for three of four models.} With the groups listed in reverse
+order and nothing else changed, \code{llama3.1:8b} again took the first group listed, now stellar context, in all 300
+episodes, and lost 8.5 points of balanced accuracy while spending 0.60 more (Table~\ref{tab:order}). Its match with
+the adaptive rule at budget 3.0 came from the default order putting the best group first. \code{qwen2.5:7b} moved
+from fit quality to transit geometry in 267 episodes and gained 8.5 points. \code{qwen2.5:3b} split between stellar
+context and fit quality. Only \code{mistral:7b} kept its choice, fit quality, which sits in the middle in both orders,
+so this test cannot tell whether it chose the group or the position. No model chose transit geometry, the group the
+classifier gains most from, in both orders.
 
 \section{Discussion}
 
 \paragraph{What the agents did not use.} The agents were given exactly the signal a good stopping rule needs, the
 classifier's current probability, and an explicit instruction that stopping is free. They behaved as if more evidence
 were always better. One reading is that small instruction-tuned models treat a list of available tools as a list of
-things to do; another is that a probability of 0.9 does not register as ``enough''. Either way the behaviour is a
-property of the agent, not of the task: a one-line threshold rule in the environment recovers almost all of the saving.
+things to do; another is that a probability of 0.9 does not register as ``enough''. Either way a one-line threshold
+rule in the environment recovers almost all of the saving.
 
-\paragraph{Where to put cost control.} In this benchmark the acquisition decision was the only thing the LLM
-controlled, and leaving it to the model cost 25\% more than the threshold rule on the same 300 KOIs (5.40 against
-4.33), without any gain in accuracy. Agents that call paid or slow tools should enforce
-budgets and stopping rules in the environment, and report cost next to accuracy so that this behaviour is visible.
+\paragraph{Choosing by position.} Where a choice was forced, the models made the same choice for almost every KOI,
+so it did not depend on the evidence already seen, and for three of four models it changed when the list was
+reversed. This matches the option-order sensitivity reported for multiple-choice questions
+\cite{pezeshkpour2024order,zheng2024selectors}, here in a sequential decision with a cost. It also means a single
+ordering can make an agent look well calibrated: in the default order \code{llama3.1:8b} matched the adaptive rule
+for reasons that had nothing to do with the evidence. Agent benchmarks that present tools or options as a list
+should test more than one order.
 
-\paragraph{Why the order did not matter.} With only three optional groups and transit geometry the most informative
-by a wide margin, any reasonable order begins with it, so the information-gain estimate had little to choose. Richer
-evidence menus, where groups are closer in value and cost, are needed to test acquisition order itself.
+\paragraph{Where to put cost control.} Leaving the stopping decision to the model cost 25\% more than the threshold
+rule at the full budget without any gain in accuracy, and leaving the choice to it cost up to 9 points of balanced
+accuracy at the tight one. The budget guard, a piece of environment code, was what kept two agents level with the
+rule at budget 4.0. Agents that call paid or slow tools should enforce budgets and stopping rules in the environment,
+check or order their choices with a value estimate where one exists, and report cost next to accuracy.
+
+\paragraph{Why the order did not matter for the rules.} With only three optional groups and transit geometry the
+most informative by a wide margin, any reasonable order begins with it, so the information-gain estimate had little to
+choose. Richer evidence menus, where groups are closer in value and cost, are needed to test acquisition order itself.
 
 \section{Limitations}
 
 The target is a catalogue disposition, not physical truth. The classifier is a linear model on tabular features;
 light curves and pixel data were not used, and a stronger model might change which groups are worth buying. Costs
-are normalised and chosen by us, not measured. The LLM agents were run on 300 KOIs from one fold, once each at
-temperature 0, with two prompts and two small models; larger models or a prompt that shows the expected value of each
-group may behave differently. Because the classifier, not the agent, gives the label, the benchmark tests the
-acquisition decision only.
+are normalised and chosen by us, not measured. The agents ran on 300 KOIs from one fold, once each at temperature 0,
+so the intervals reflect KOI sampling, not run-to-run variation. Four models of 3 to 8 billion parameters were
+tested; larger models, a prompt that shows the expected value of each group, or a description of what each group
+tells about a candidate may behave differently. The ordering test used one alternative order, the reverse; a full
+permutation design would separate position from content, in particular for \code{mistral:7b}. Because the classifier,
+not the agent, gives the label, the benchmark tests the acquisition decision only.
 
 \section{Conclusion}
 
 On Kepler DR25 KOIs a simple confidence threshold cuts the evidence cost by 29\% at the same balanced accuracy, and an
-information-gain order adds nothing over a fixed order. Two small local LLM agents, given the costs, the classifier's
-confidence and an instruction to save, bought every group they could in every episode. Cost control for such agents
-belongs in the environment.
+information-gain order adds nothing over a fixed order. Four small local LLM agents never stopped early in 7,200
+episodes, and when the budget forced a single choice, which group they bought, and so their accuracy, depended on the
+order in which the groups were listed. Cost control and evidence choice for such agents belong in the environment.
 
 \section*{Code and data availability}
 
 Code, tests, per-KOI predictions and acquisition traces for every policy and agent run are at
 \url{https://github.com/MHKhan50/exovet-agentbench}. The KOI table is not redistributed; the pipeline downloads it from
 the NASA Exoplanet Archive TAP service and records the query, retrieval time, row count and SHA-256. Code is released
-under the MIT licence and archived on Zenodo at \href{https://doi.org/10.5281/zenodo.24407523}{doi:10.5281/zenodo.24407523} (all versions).
+under the MIT licence and archived on Zenodo at \href{https://doi.org/10.5281/zenodo.24407523}{doi:10.5281/zenodo.24407523} (all versions). The budget sweep and the ordering test, with every agent trace, are in \code{reports/budget-sweep} and \code{reports/order-ablation}, and \code{scripts/budget\_sweep.py} recomputes every number in Tables~\ref{tab:main}--\ref{tab:order}.
 
 \bibliographystyle{plainnat}
 \bibliography{references}

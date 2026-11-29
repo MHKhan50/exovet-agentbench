@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.0 — unreleased
+## 0.3.0 — 2026-11-29
 
 - Budget sweep: four local models (`qwen2.5:3b`, `llama3.1:8b`, `mistral:7b`, `qwen2.5:7b`) with the cost-aware
   prompt at budgets 2.0, 3.0, 4.0 and 5.4, and with the neutral prompt at 5.4, on the same 300 fold-1 KOIs; agent
@@ -9,6 +9,8 @@
   from the traces, budget-sweep figure.
 - `--ollama-group-order reversed` lists the available groups in reverse order, to test whether a model's choice
   follows the position of a group in the prompt; `scripts/run_order_ablation.sh` runs it at budget 3.0.
+- Ordering test results (`reports/order-ablation`) and rule-policy AUC intervals at every budget.
+- Paper v2: four models, budget sweep, ordering test; new Tables 2 and 3 and Figure 1.
 
 ## 0.2.1 — 2026-11-20
 

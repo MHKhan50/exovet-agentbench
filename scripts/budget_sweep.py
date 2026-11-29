@@ -150,16 +150,53 @@ def analyse(sweep: Path, figures: Path) -> None:
                 "second_group_stellar_context"]]
     print(show.round(3).to_string(index=False))
     figure(res, figures)
+    rule_intervals(sweep, out, rng)
     ablation = sweep.parent / "order-ablation"
     if ablation.exists():
         order_ablation(sweep, ablation, out, rng)
+
+
+def rule_intervals(sweep: Path, out: Path, rng: np.random.Generator) -> None:
+    """Rule policies on all KOIs: ROC AUC and its paired difference to full information, host-star bootstrap."""
+    rows = []
+    for b in BUDGETS:
+        r = pd.read_csv(sweep / f"rule_policies_b{b}.csv.gz")
+        full = r[r.policy == "full_information"].set_index("sample_id").sort_index()
+        stars = full.kepid.to_numpy()
+        uniq = np.unique(stars)
+        where = {s: np.flatnonzero(stars == s) for s in uniq}
+        draws = [np.concatenate([where[s] for s in rng.choice(uniq, len(uniq))]) for _ in range(N_BOOT)]
+        y, pf = full.target.to_numpy(), full.probability_candidate.to_numpy()
+        for pol in ("signal_only", "fixed", "random", "adaptive"):
+            p = r[r.policy == pol].set_index("sample_id").loc[full.index]
+            pp = p.probability_candidate.to_numpy()
+            auc, d = roc_auc_score(y, pp), roc_auc_score(y, pp) - roc_auc_score(y, pf)
+            boot = np.array([(roc_auc_score(y[ix], pp[ix]), roc_auc_score(y[ix], pp[ix]) - roc_auc_score(y[ix], pf[ix]))
+                             for ix in draws])
+            rows.append({"budget": float(b), "policy": pol, **scores(p.reset_index()), "auc_lo": np.percentile(boot[:, 0], 2.5),
+                         "auc_hi": np.percentile(boot[:, 0], 97.5), "d_auc_vs_full": d,
+                         "d_auc_lo": np.percentile(boot[:, 1], 2.5), "d_auc_hi": np.percentile(boot[:, 1], 97.5)})
+    pd.DataFrame(rows).round(4).to_csv(out / "rule_policies_auc_vs_full.csv", index=False)
+
+
+def same_predictions(a: pd.DataFrame, b: pd.DataFrame) -> bool:
+    """Equal row for row; probabilities may differ in the last floating-point digit across machines."""
+    if list(a.columns) != list(b.columns) or len(a) != len(b):
+        return False
+    for c in a.columns:
+        if pd.api.types.is_float_dtype(a[c]):
+            if not np.allclose(a[c].to_numpy(), b[c].to_numpy(), rtol=0, atol=1e-12, equal_nan=True):
+                return False
+        elif not a[c].reset_index(drop=True).equals(b[c].reset_index(drop=True)):
+            return False
+    return True
 
 
 def order_ablation(sweep: Path, ablation: Path, out: Path, rng: np.random.Generator) -> None:
     """Budget 3.0, cost-aware prompt: groups listed in the default order against the reversed order."""
     a = pd.read_csv(ablation / "rule_policies_b3.0.csv.gz")
     b = pd.read_csv(sweep / "rule_policies_b3.0.csv.gz")
-    if not a.reset_index(drop=True).equals(b.reset_index(drop=True)):
+    if not same_predictions(a, b):
         raise SystemExit("rule policies of the order ablation differ from the sweep: different data or code")
     rows = []
     for key, name in MODELS.items():
