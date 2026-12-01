@@ -121,9 +121,9 @@ At each step the agent sees the available groups with their costs and field name
 remaining budget, the classifier's current probability and the visible feature values, and returns \code{request}
 with a group or \code{stop}. A \emph{neutral} prompt states these rules; a \emph{cost-aware} prompt adds that the
 objective is the right label at the lowest cost, that stopping is not penalised, that the probability comes from a
-calibrated classifier, and that a group should be bought only if it could change the label. If an agent requests a
+calibrated classifier (it is not; see Section~\ref{sec:limitations}), and that a group should be bought only if it could change the label. If an agent requests a
 group the remaining budget cannot pay for, the environment's budget guard records the event and buys instead the
-adaptive rule's group if affordable, otherwise the cheapest affordable group, or ends the episode. Every model runs
+adaptive rule's group if affordable, otherwise the cheapest affordable group, or ends the episode. All 4,732 invalid actions in the 7,200 agent episodes were such budget-guard events; no reply was malformed or named a group that was not offered. Every model runs
 with the cost-aware prompt at all four budgets and with the neutral prompt at 5.4. The available groups are listed
 in the fixed order (geometry, fit quality, stellar context); in the \emph{ordering test} the four models run again
 at budget 3.0 with the cost-aware prompt and the list reversed, the only change. Because each episode takes several
@@ -289,7 +289,7 @@ check or order their choices with a value estimate where one exists, and report 
 most informative by a wide margin, any reasonable order begins with it, so the information-gain estimate had little to
 choose. Richer evidence menus, where groups are closer in value and cost, are needed to test acquisition order itself.
 
-\section{Limitations}
+\section{Limitations}\label{sec:limitations}
 
 The target is a catalogue disposition, not physical truth. The classifier is a linear model on tabular features;
 light curves and pixel data were not used, and a stronger model might change which groups are worth buying. Costs
@@ -299,6 +299,14 @@ tested; larger models, a prompt that shows the expected value of each group, or 
 tells about a candidate may behave differently. The ordering test used one alternative order, the reverse; a full
 permutation design would separate position from content, in particular for \code{mistral:7b}. Because the classifier,
 not the agent, gives the label, the benchmark tests the acquisition decision only.
+
+The cost-aware prompt told the agents that the probability came from a calibrated classifier. With balanced class
+weights it is not calibrated to the 25.9\% candidate share: out of fold, the mean predicted probability is 0.40 with
+all four groups and 0.43 with the signal group alone (expected calibration error 0.14 and 0.17, ten equal-width
+bins). Overstated probabilities make most KOIs look less certain, which may have made the agents less inclined to
+stop; the rule policies used the same probabilities with a 0.85 threshold and did stop, so this does not by itself
+explain why the agents never did. The Ollama version and model digests were not recorded with the runs; the models
+are the default tags pulled in November 2026.
 
 \section{Conclusion}
 
