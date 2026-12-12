@@ -52,6 +52,10 @@ Runs: `reports/run-02` (rule policies), `reports/agent-*` (v0.2 agent runs), `re
 traces for all 20 sweep runs, rule policies per budget, results) and `reports/order-ablation`. Recompute every
 number in the paper with `python scripts/budget_sweep.py analyse`.
 
+![Accuracy against evidence budget](paper/figures/fig_budget_sweep.png)
+
+![Cost-accuracy area by policy](paper/figures/fig_cost_auc.png)
+
 ## Repository structure
 
 ```text
