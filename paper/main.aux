@@ -1,0 +1,76 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\citation{saar2009afa,aronsson2026afa}
+\citation{thompson2018dr25,nea2018koidr25}
+\citation{coughlin2016dr24,thompson2018dr25}
+\citation{mccauliff2015autovetter}
+\citation{shallue2018astronet}
+\@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{1}{section.1}\protected@file@percent }
+\citation{saar2009afa,aronsson2026afa}
+\citation{qian2025smart}
+\citation{hussain2026ecorecord}
+\citation{pezeshkpour2024order}
+\citation{zheng2024selectors}
+\citation{qwen2025qwen25}
+\citation{jiang2023mistral}
+\citation{grattafiori2024llama3}
+\@writefile{toc}{\contentsline {section}{\numberline {2}Related work}{2}{section.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Kepler candidate vetting.}{2}{section*.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Cost-aware acquisition and tool use.}{2}{section*.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Order sensitivity.}{2}{section*.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3}Method}{2}{section.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Data.}{2}{section*.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Evidence groups and costs.}{2}{section*.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Classifier.}{2}{section*.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Policies.}{2}{section*.7}\protected@file@percent }
+\citation{efron1993bootstrap}
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Rule policies on all 5,323 KOIs (out-of-fold predictions). Cost: mean normalised acquisition cost (maximum 5.4). Differences to full information are paired; 95\% host-star bootstrap intervals in brackets. At budget 2.0 every policy equals signal only.}}{3}{table.caption.10}\protected@file@percent }
+\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
+\newlabel{tab:main}{{1}{3}{Rule policies on all 5,323 KOIs (out-of-fold predictions). Cost: mean normalised acquisition cost (maximum 5.4). Differences to full information are paired; 95\% host-star bootstrap intervals in brackets. At budget 2.0 every policy equals signal only}{table.caption.10}{}}
+\@writefile{toc}{\contentsline {paragraph}{LLM agents.}{3}{section*.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Metrics.}{3}{section*.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4}Results}{3}{section.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Sequential acquisition saves about 30\% at almost no loss.}{3}{section*.11}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{The information-gain order equals the fixed order.}{3}{section*.13}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Rule policies on all 5,323 KOIs: ROC AUC against mean acquisition cost (values of Table~\ref {tab:main}, 95\% host-star bootstrap intervals). Colour: budget; marker: policy. Only the random order at budget 3.0 falls clearly below the others.}}{4}{figure.caption.12}\protected@file@percent }
+\newlabel{fig:costauc}{{1}{4}{Rule policies on all 5,323 KOIs: ROC AUC against mean acquisition cost (values of Table~\ref {tab:main}, 95\% host-star bootstrap intervals). Colour: budget; marker: policy. Only the random order at budget 3.0 falls clearly below the others}{figure.caption.12}{}}
+\@writefile{toc}{\contentsline {paragraph}{No agent ever stopped by itself.}{4}{section*.15}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{With one choice to make, the choice decided accuracy.}{4}{section*.16}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Reversing the list changed the choice for three of four models.}{4}{section*.19}\protected@file@percent }
+\citation{pezeshkpour2024order,zheng2024selectors}
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces LLM agents (cost-aware prompt) against the adaptive rule on the same 300 fold-1 KOIs. Bal.\ acc.: balanced accuracy; $\Delta $: agent minus adaptive, paired, 95\% host-star bootstrap interval. Second group: the group bought after the signal metrics, with the number of episodes. At budget 2.0 all agents and rules buy only the signal metrics (balanced accuracy 0.691).}}{5}{table.caption.14}\protected@file@percent }
+\newlabel{tab:agents}{{2}{5}{LLM agents (cost-aware prompt) against the adaptive rule on the same 300 fold-1 KOIs. Bal.\ acc.: balanced accuracy; $\Delta $: agent minus adaptive, paired, 95\% host-star bootstrap interval. Second group: the group bought after the signal metrics, with the number of episodes. At budget 2.0 all agents and rules buy only the signal metrics (balanced accuracy 0.691)}{table.caption.14}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Balanced accuracy (left) and mean acquisition cost (right) against the budget, cost-aware prompt, 300 fold-1 KOIs. Dashed: adaptive rule; dotted: the budget. Points are offset slightly along the budget axis so that they do not hide each other.}}{5}{figure.caption.17}\protected@file@percent }
+\newlabel{fig:sweep}{{2}{5}{Balanced accuracy (left) and mean acquisition cost (right) against the budget, cost-aware prompt, 300 fold-1 KOIs. Dashed: adaptive rule; dotted: the budget. Points are offset slightly along the budget axis so that they do not hide each other}{figure.caption.17}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5}Discussion}{5}{section.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{What the agents did not use.}{5}{section*.21}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Choosing by position.}{5}{section*.22}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Ordering test at budget 3.0, cost-aware prompt, 300 KOIs: the available groups listed in the default order (geometry, fit quality, stellar context) and reversed. Second group: episodes per group. $\Delta $: reversed minus default, paired, 95\% host-star bootstrap interval.}}{6}{table.caption.18}\protected@file@percent }
+\newlabel{tab:order}{{3}{6}{Ordering test at budget 3.0, cost-aware prompt, 300 KOIs: the available groups listed in the default order (geometry, fit quality, stellar context) and reversed. Second group: episodes per group. $\Delta $: reversed minus default, paired, 95\% host-star bootstrap interval}{table.caption.18}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Ordering test at budget 3.0: balanced accuracy with the groups listed in the default and in the reversed order (values of Table~\ref {tab:order}). Dashed: adaptive rule on the same 300 KOIs.}}{6}{figure.caption.20}\protected@file@percent }
+\newlabel{fig:order}{{3}{6}{Ordering test at budget 3.0: balanced accuracy with the groups listed in the default and in the reversed order (values of Table~\ref {tab:order}). Dashed: adaptive rule on the same 300 KOIs}{figure.caption.20}{}}
+\@writefile{toc}{\contentsline {paragraph}{Where to put cost control.}{6}{section*.23}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Why the order did not matter for the rules.}{6}{section*.24}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6}Limitations}{6}{section.6}\protected@file@percent }
+\newlabel{sec:limitations}{{6}{6}{Limitations}{section.6}{}}
+\bibstyle{plainnat}
+\bibdata{references}
+\bibcite{aronsson2026afa}{{1}{2026}{{Aronsson et~al.}}{{Aronsson, Rahbar, and Chehreghani}}}
+\bibcite{coughlin2016dr24}{{2}{2016}{{Coughlin et~al.}}{{Coughlin, Mullally, Thompson, et~al.}}}
+\bibcite{efron1993bootstrap}{{3}{1993}{{Efron and Tibshirani}}{{}}}
+\bibcite{grattafiori2024llama3}{{4}{2024}{{Grattafiori et~al.}}{{}}}
+\bibcite{hussain2026ecorecord}{{5}{2026}{{Hussain}}{{}}}
+\bibcite{jiang2023mistral}{{6}{2023}{{Jiang et~al.}}{{Jiang, Sablayrolles, Mensch, Bamford, Chaplot, de~las Casas, Bressand, Lengyel, Lample, Saulnier, Lavaud, Lachaux, Stock, Le~Scao, Lavril, Wang, Lacroix, and El~Sayed}}}
+\bibcite{mccauliff2015autovetter}{{7}{2015}{{McCauliff et~al.}}{{McCauliff, Jenkins, Catanzarite, Burke, Coughlin, Twicken, Tenenbaum, Seader, Li, and Cote}}}
+\bibcite{nea2018koidr25}{{8}{}{{NASA Exoplanet Archive}}{{}}}
+\@writefile{toc}{\contentsline {section}{\numberline {7}Conclusion}{7}{section.7}\protected@file@percent }
+\bibcite{pezeshkpour2024order}{{9}{2024}{{Pezeshkpour and Hruschka}}{{}}}
+\bibcite{qian2025smart}{{10}{2025}{{Qian et~al.}}{{Qian, Acikgoz, Wang, Chen, Sil, Hakkani-T{\"u}r, Tur, and Ji}}}
+\bibcite{qwen2025qwen25}{{11}{2025}{{Qwen Team}}{{}}}
+\bibcite{saar2009afa}{{12}{2009}{{Saar-Tsechansky et~al.}}{{Saar-Tsechansky, Melville, and Provost}}}
+\bibcite{shallue2018astronet}{{13}{2018}{{Shallue and Vanderburg}}{{}}}
+\bibcite{thompson2018dr25}{{14}{2018}{{Thompson et~al.}}{{Thompson, Coughlin, Hoffman, et~al.}}}
+\bibcite{zheng2024selectors}{{15}{2024}{{Zheng et~al.}}{{Zheng, Zhou, Meng, Zhou, and Huang}}}
+\gdef \@abspage@last{8}

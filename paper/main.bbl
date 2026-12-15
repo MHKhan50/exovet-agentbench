@@ -1,0 +1,121 @@
+\begin{thebibliography}{15}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Aronsson et~al.(2026)Aronsson, Rahbar, and
+  Chehreghani]{aronsson2026afa}
+Linus Aronsson, Arman Rahbar, and Morteza~Haghir Chehreghani.
+\newblock A survey on active feature acquisition strategies.
+\newblock In \emph{Proceedings of the Thirty-Fifth International Joint
+  Conference on Artificial Intelligence ({IJCAI}-26), Survey Track}, pages
+  7740--7748, 2026.
+\newblock \doi{10.24963/ijcai.2026/860}.
+
+\bibitem[Coughlin et~al.(2016)Coughlin, Mullally, Thompson,
+  et~al.]{coughlin2016dr24}
+Jeffrey~L. Coughlin, F.~Mullally, Susan~E. Thompson, et~al.
+\newblock Planetary candidates observed by {Kepler}. {VII}. the first fully
+  uniform catalog based on the entire 48-month data set ({Q1--Q17} {DR24}).
+\newblock \emph{The Astrophysical Journal Supplement Series}, 224\penalty0
+  (1):\penalty0 12, 2016.
+\newblock \doi{10.3847/0067-0049/224/1/12}.
+
+\bibitem[Efron and Tibshirani(1993)]{efron1993bootstrap}
+Bradley Efron and Robert~J. Tibshirani.
+\newblock \emph{An Introduction to the Bootstrap}.
+\newblock Chapman and Hall, 1993.
+
+\bibitem[Grattafiori et~al.(2024)]{grattafiori2024llama3}
+Aaron Grattafiori et~al.
+\newblock The {Llama} 3 herd of models, 2024.
+
+\bibitem[Hussain(2026)]{hussain2026ecorecord}
+Muzammal Hussain.
+\newblock {Seeing the Problem Is Not Following the Policy: Small Local LLM
+  Agents in Two Rule-Bound Triage Tasks}.
+\newblock Zenodo, 2026.
+\newblock URL \url{https://doi.org/10.5281/zenodo.24227218}.
+
+\bibitem[Jiang et~al.(2023)Jiang, Sablayrolles, Mensch, Bamford, Chaplot,
+  de~las Casas, Bressand, Lengyel, Lample, Saulnier, Lavaud, Lachaux, Stock,
+  Le~Scao, Lavril, Wang, Lacroix, and El~Sayed]{jiang2023mistral}
+Albert~Q. Jiang, Alexandre Sablayrolles, Arthur Mensch, Chris Bamford,
+  Devendra~Singh Chaplot, Diego de~las Casas, Florian Bressand, Gianna Lengyel,
+  Guillaume Lample, Lucile Saulnier, L{\'e}lio~Renard Lavaud, Marie-Anne
+  Lachaux, Pierre Stock, Teven Le~Scao, Thibaut Lavril, Thomas Wang,
+  Timoth{\'e}e Lacroix, and William El~Sayed.
+\newblock Mistral {7B}, 2023.
+
+\bibitem[McCauliff et~al.(2015)McCauliff, Jenkins, Catanzarite, Burke,
+  Coughlin, Twicken, Tenenbaum, Seader, Li, and Cote]{mccauliff2015autovetter}
+Sean~D. McCauliff, Jon~M. Jenkins, Joseph Catanzarite, Christopher~J. Burke,
+  Jeffrey~L. Coughlin, Joseph~D. Twicken, Peter Tenenbaum, Shawn Seader, Jie
+  Li, and Miles Cote.
+\newblock Automatic classification of {Kepler} planetary transit candidates.
+\newblock \emph{The Astrophysical Journal}, 806\penalty0 (1):\penalty0 6, 2015.
+\newblock \doi{10.1088/0004-637X/806/1/6}.
+
+\bibitem[{NASA Exoplanet Archive}()]{nea2018koidr25}
+{NASA Exoplanet Archive}.
+\newblock Kepler objects of interest {DR25} table.
+\newblock IPAC, California Institute of Technology.
+\newblock Supplemental table \texttt{q1\_q17\_dr25\_sup\_koi}, retrieved
+  through the TAP service.
+
+\bibitem[Pezeshkpour and Hruschka(2024)]{pezeshkpour2024order}
+Pouya Pezeshkpour and Estevam Hruschka.
+\newblock Large language models sensitivity to the order of options in
+  multiple-choice questions.
+\newblock In \emph{Findings of the Association for Computational Linguistics:
+  NAACL 2024}, pages 2006--2017, Mexico City, Mexico, 2024. Association for
+  Computational Linguistics.
+\newblock \doi{10.18653/v1/2024.findings-naacl.130}.
+
+\bibitem[Qian et~al.(2025)Qian, Acikgoz, Wang, Chen, Sil, Hakkani-T{\"u}r, Tur,
+  and Ji]{qian2025smart}
+Cheng Qian, Emre~Can Acikgoz, Hongru Wang, Xiusi Chen, Avirup Sil, Dilek
+  Hakkani-T{\"u}r, Gokhan Tur, and Heng Ji.
+\newblock {SMART}: Self-aware agent for tool overuse mitigation.
+\newblock In \emph{Findings of the Association for Computational Linguistics:
+  ACL 2025}, pages 4604--4621, 2025.
+\newblock \doi{10.18653/v1/2025.findings-acl.239}.
+
+\bibitem[{Qwen Team}(2025)]{qwen2025qwen25}
+{Qwen Team}.
+\newblock {Qwen2.5} technical report, 2025.
+
+\bibitem[Saar-Tsechansky et~al.(2009)Saar-Tsechansky, Melville, and
+  Provost]{saar2009afa}
+Maytal Saar-Tsechansky, Prem Melville, and Foster Provost.
+\newblock Active feature-value acquisition.
+\newblock \emph{Management Science}, 55\penalty0 (4):\penalty0 664--684, 2009.
+\newblock \doi{10.1287/mnsc.1080.0952}.
+
+\bibitem[Shallue and Vanderburg(2018)]{shallue2018astronet}
+Christopher~J. Shallue and Andrew Vanderburg.
+\newblock Identifying exoplanets with deep learning: A five-planet resonant
+  chain around {Kepler-80} and an eighth planet around {Kepler-90}.
+\newblock \emph{The Astronomical Journal}, 155\penalty0 (2):\penalty0 94, 2018.
+\newblock \doi{10.3847/1538-3881/aa9e09}.
+
+\bibitem[Thompson et~al.(2018)Thompson, Coughlin, Hoffman,
+  et~al.]{thompson2018dr25}
+Susan~E. Thompson, Jeffrey~L. Coughlin, Kelsey Hoffman, et~al.
+\newblock Planetary candidates observed by {Kepler}. {VIII}. a fully automated
+  catalog with measured completeness and reliability based on data release 25.
+\newblock \emph{The Astrophysical Journal Supplement Series}, 235\penalty0
+  (2):\penalty0 38, 2018.
+\newblock \doi{10.3847/1538-4365/aab4f9}.
+
+\bibitem[Zheng et~al.(2024)Zheng, Zhou, Meng, Zhou, and
+  Huang]{zheng2024selectors}
+Chujie Zheng, Hao Zhou, Fandong Meng, Jie Zhou, and Minlie Huang.
+\newblock Large language models are not robust multiple choice selectors.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2024.
+\newblock arXiv:2309.03882.
+
+\end{thebibliography}

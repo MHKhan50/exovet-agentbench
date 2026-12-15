@@ -170,7 +170,16 @@ four groups give 0.867 (Table~\ref{tab:main}). Stopping at 85\% confidence, the 
 average, 29\% less than full information, with the same balanced accuracy (difference $-0.001$ [$-0.002$, $0.000$])
 and an AUC 0.003 lower. It stopped after the signal metrics for 1,332 KOIs (25\%) and bought everything for 3,045
 (57\%). Even at budget 3.0, with one optional group at most, it kept AUC within 0.011 of full information for a third
-of the cost.
+of the cost. Figure~\ref{fig:costauc} places every rule policy on the cost--accuracy plane.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.85\linewidth]{figures/fig_cost_auc_rules.pdf}
+  \caption{Rule policies on all 5,323 KOIs: ROC AUC against mean acquisition cost (values of
+  Table~\ref{tab:main}, 95\% host-star bootstrap intervals). Colour: budget; marker: policy. Only the random order
+  at budget 3.0 falls clearly below the others.}
+  \label{fig:costauc}
+\end{figure}
 
 \paragraph{The information-gain order equals the fixed order.} Adaptive and fixed policies differ by less than 0.001
 AUC at budget 5.4. When the adaptive policy bought a second group, it chose transit geometry for 3,968 of 3,991 KOIs,
@@ -261,7 +270,15 @@ the adaptive rule at budget 3.0 came from the default order putting the best gro
 from fit quality to transit geometry in 267 episodes and gained 8.5 points. \code{qwen2.5:3b} split between stellar
 context and fit quality. Only \code{mistral:7b} kept its choice, fit quality, which sits in the middle in both orders,
 so this test cannot tell whether it chose the group or the position. No model chose transit geometry, the group the
-classifier gains most from, in both orders.
+classifier gains most from, in both orders. Figure~\ref{fig:order} shows the four shifts.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.85\linewidth]{figures/fig_order_test.pdf}
+  \caption{Ordering test at budget 3.0: balanced accuracy with the groups listed in the default and in the reversed
+  order (values of Table~\ref{tab:order}). Dashed: adaptive rule on the same 300 KOIs.}
+  \label{fig:order}
+\end{figure}
 
 \section{Discussion}
 
