@@ -207,3 +207,9 @@ See `CITATION.cff`. Cite the NASA archive dataset with DOI [10.26133/NEA5](https
 ## License
 
 The software in this repository is released under the MIT License. The NASA Exoplanet Archive dataset is not bundled; its source terms and acknowledgement guidance remain applicable.
+
+## Authors
+
+**Muzammal Hussain**
+
+Software engineer, data scientist and AI researcher based in Glasgow, United Kingdom (ORCID: [0009-0001-2570-5686](https://orcid.org/0009-0001-2570-5686)).
