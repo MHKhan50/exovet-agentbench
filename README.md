@@ -187,6 +187,15 @@ The tests use small temporary in-memory fixtures to verify software behaviour. T
 - `docs/ETHICS_AND_LIMITATIONS.md`
 - `docs/REFERENCES.md`
 
+## Limitations
+
+- The target is a catalogue disposition, not physical truth.
+- The classifier is a linear model on tabular features; light curves and pixel data were not used, and a stronger model might change which groups are worth buying.
+- Costs are normalised and chosen by the author, not measured.
+- The agents ran on 300 KOIs from one fold, once each at temperature 0, so the intervals reflect KOI sampling, not run-to-run variation. Four models of 3 to 8 billion parameters were tested.
+- The ordering test used one alternative order (the reverse), not a full permutation design.
+- Because the classifier, not the agent, gives the label, the benchmark tests the acquisition decision only. The probabilities shown to the agents were not calibrated to the 25.9% candidate share (expected calibration error 0.14 to 0.17).
+
 ## Citation
 
 ```bibtex
