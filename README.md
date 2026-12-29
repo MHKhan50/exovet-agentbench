@@ -56,6 +56,16 @@ number in the paper with `python scripts/budget_sweep.py analyse`.
 
 ![Cost-accuracy area by policy](paper/figures/fig_cost_auc.png)
 
+![ROC AUC against acquisition cost for the rule policies](paper/figures/fig_cost_auc_rules.png)
+
+*Rule policies: ROC AUC with 95% intervals against the mean cost of the evidence bought. Adaptive stopping reaches
+almost the full-information AUC at a lower cost.*
+
+![Balanced accuracy with the evidence groups listed in default and reversed order](paper/figures/fig_order_test.png)
+
+*Ordering test at budget 3.0: changing only the order in which the groups are listed moves `llama3.1:8b` and
+`qwen2.5:7b` by about 8.5 points in opposite directions.*
+
 ## Repository structure
 
 ```text
